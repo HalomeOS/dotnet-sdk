@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuangYuYun API 测试工具</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="file"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="file"]:focus,
+        input[type="number"]:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+
+        .example {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .example h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+
+        .example code {
+            background-color: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background-color: #28a745;
+        }
+
+        .status-offline {
+            background-color: #dc3545;
+        }
+
+        .file-info {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🚀 GuangYuYun API 测试工具</h1>
+        <p>测试 Token 创建、文件上传和文件下载功能</p>
+        <p>
+            <span id="apiStatus" class="status-indicator status-offline"></span>
+            <span id="apiStatusText">检查 API 状态中...</span>
+        </p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('token')">🔑 创建 Token</button>
+        <button class="tab" onclick="showTab('upload')">📁 文件上传</button>
+        <button class="tab" onclick="showTab('download')">⬇️ 文件下载</button>
+    </div>
+
+    <!-- 创建 Token 标签页 -->
+    <div id="token" class="tab-content active">
+        <div class="example">
+            <h3>📝 创建 Token 说明</h3>
+            <p>填写以下信息来创建一个新的认证 Token：</p>
+            <ul>
+                <li><strong>账号</strong>: 你的账号（如手机号）</li>
+                <li><strong>API密钥</strong>: 你的 API 密钥</li>
+                <li><strong>到期时间</strong>: Token 过期时间戳（可选，默认7天后）</li>
+            </ul>
+            <p><strong>示例请求：</strong></p>
+            <code>{
+  "account": "13799988777",
+  "apiKey": "2313sadasdasdasda123121ewwe", 
+  "expireTime": 1987888888
+}</code>
+        </div>
+
+        <form id="tokenForm">
+            <div class="form-group">
+                <label for="account">账号 *</label>
+                <input type="text" id="account" name="account" required placeholder="请输入账号">
+            </div>
+
+            <div class="form-group">
+                <label for="apiKey">API密钥 *</label>
+                <input type="text" id="apiKey" name="apiKey" required placeholder="请输入API密钥">
+            </div>
+
+            <div class="form-group">
+                <label for="expireTime">到期时间戳</label>
+                <input type="number" id="expireTime" name="expireTime" placeholder="留空则使用默认值（7天后）">
+            </div>
+
+            <button type="submit" id="tokenSubmitBtn">创建 Token</button>
+        </form>
+
+        <div id="tokenResult"></div>
+    </div>
+
+    <!-- 文件上传标签页 -->
+    <div id="upload" class="tab-content">
+        <div class="example">
+            <h3>📁 文件上传说明</h3>
+            <p>上传文件到 GuangYuYun 服务器：</p>
+            <ul>
+                <li><strong>文件</strong>: 选择要上传的文件</li>
+                <li><strong>AuthToken</strong>: 从创建 Token 页面获取的认证令牌</li>
+                <li><strong>分片大小</strong>: 文件分片大小（可选，默认 1MB）</li>
+                <li><strong>通知链接</strong>: 上传完成后的回调地址（可选）</li>
+            </ul>
+        </div>
+
+        <form id="uploadForm">
+            <div class="form-group">
+                <label for="file">选择文件 *</label>
+                <input type="file" id="file" name="file" required>
+                <div id="fileInfo" class="file-info" style="display: none;"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="authToken">AuthToken *</label>
+                <input type="text" id="authToken" name="authToken" required placeholder="请输入 AuthToken">
+            </div>
+
+            <div class="form-group">
+                <label for="chunkSize">分片大小 (字节)</label>
+                <input type="number" id="chunkSize" name="chunkSize" placeholder="1048576 (1MB)" min="1048576"
+                    max="10485760">
+            </div>
+
+            <div class="form-group">
+                <label for="notificationLink">通知链接</label>
+                <input type="text" id="notificationLink" name="notificationLink"
+                    placeholder="https://your-callback-url.com/notify">
+            </div>
+
+            <button type="submit" id="uploadSubmitBtn">上传文件</button>
+        </form>
+
+        <div id="uploadResult"></div>
+    </div>
+
+    <!-- 文件下载标签页 -->
+    <div id="download" class="tab-content">
+        <div class="example">
+            <h3>⬇️ 文件下载说明</h3>
+            <p>从 GuangYuYun 服务器下载文件：</p>
+            <ul>
+                <li><strong>文件ID</strong>: 要下载的文件ID</li>
+                <li><strong>AuthToken</strong>: 认证令牌</li>
+                <li><strong>输出路径</strong>: 本地保存路径</li>
+                <li><strong>分片大小</strong>: 下载分片大小（可选）</li>
+            </ul>
+        </div>
+
+        <form id="downloadForm">
+            <div class="form-group">
+                <label for="fileId">文件ID *</label>
+                <input type="text" id="fileId" name="fileId" required placeholder="请输入文件ID">
+            </div>
+
+            <div class="form-group">
+                <label for="downloadAuthToken">AuthToken *</label>
+                <input type="text" id="downloadAuthToken" name="downloadAuthToken" required placeholder="请输入 AuthToken">
+            </div>
+
+            <div class="form-group">
+                <label for="outputPath">输出路径 *</label>
+                <input type="text" id="outputPath" name="outputPath" required
+                    placeholder="C:\Downloads\downloaded_file.zip">
+                <small style="color: #666; font-size: 12px;">
+                    注意：必须是完整的文件路径（包含文件名），不能是目录路径。<br>
+                    建议使用：C:\temp\test.zip 或 C:\Downloads\file.zip
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="downloadChunkSize">分片大小 (字节)</label>
+                <input type="number" id="downloadChunkSize" name="downloadChunkSize" placeholder="1048576 (1MB)"
+                    min="1048576" max="10485760">
+            </div>
+
+            <button type="submit" id="downloadSubmitBtn">下载文件</button>
+        </form>
+
+        <div id="downloadResult"></div>
+    </div>
+
+    <script>
+        // 标签页切换
+        function showTab(tabName) {
+            // 隐藏所有标签页内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 移除所有标签按钮的激活状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 显示选中的标签页内容
+            document.getElementById(tabName).classList.add('active');
+
+            // 激活对应的标签按钮
+            event.target.classList.add('active');
+        }
+
+        // 文件选择处理
+        document.getElementById('file').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const fileInfo = document.getElementById('fileInfo');
+
+            if (file) {
+                fileInfo.style.display = 'block';
+                fileInfo.innerHTML = `
+                    <strong>文件信息:</strong><br>
+                    文件名: ${file.name}<br>
+                    文件大小: ${(file.size / 1024 / 1024).toFixed(2)} MB<br>
+                    文件类型: ${file.type || '未知'}
+                `;
+            } else {
+                fileInfo.style.display = 'none';
+            }
+        });
+
+        // 创建 Token 表单处理
+        document.getElementById('tokenForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const account = document.getElementById('account').value;
+            const apiKey = document.getElementById('apiKey').value;
+            const expireTime = document.getElementById('expireTime').value;
+            const submitBtn = document.getElementById('tokenSubmitBtn');
+            const resultDiv = document.getElementById('tokenResult');
+
+            if (!account || !apiKey) {
+                showResult(resultDiv, '请填写账号和API密钥！', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '创建中...';
+            showResult(resultDiv, '正在创建 Token...', 'loading');
+
+            try {
+                const requestData = {
+                    account: account,
+                    apiKey: apiKey
+                };
+
+                // 如果没有填写到期时间，使用默认值（7天后）
+                if (expireTime) {
+                    requestData.expireTime = parseInt(expireTime);
+                } else {
+                    // 默认7天后过期
+                    const defaultExpireTime = Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60);
+                    requestData.expireTime = defaultExpireTime;
+                }
+
+                console.log('[Token] 发送请求数据:', requestData);
+
+                const response = await fetch('http://localhost:5080/api/token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+
+                console.log('[Token] 响应状态:', response.status);
+                const responseText = await response.text();
+                console.log('[Token] 响应内容:', responseText);
+
+                if (response.ok) {
+                    try {
+                        const data = JSON.parse(responseText);
+                        showResult(resultDiv, `✅ Token 创建成功！\n\n` +
+                            `Token: ${data.token || data.authToken || 'N/A'}\n` +
+                            `过期时间: ${data.expiresAt || data.expireTime || 'N/A'}\n` +
+                            `用户ID: ${data.userId || 'N/A'}\n` +
+                            `完整响应:\n${JSON.stringify(data, null, 2)}`, 'success');
+
+                        // 自动填充到上传页面的 AuthToken 字段
+                        document.getElementById('authToken').value = data.token || data.authToken || '';
+                        document.getElementById('downloadAuthToken').value = data.token || data.authToken || '';
+                    } catch (parseError) {
+                        showResult(resultDiv, `✅ Token 创建成功！\n\n响应内容:\n${responseText}`, 'success');
+                    }
+                } else {
+                    try {
+                        const errorData = JSON.parse(responseText);
+                        showResult(resultDiv, `❌ Token 创建失败！\n\n` +
+                            `状态码: ${response.status}\n` +
+                            `错误信息: ${errorData.error || errorData.message || '未知错误'}\n` +
+                            `完整响应:\n${JSON.stringify(errorData, null, 2)}`, 'error');
+                    } catch (parseError) {
+                        showResult(resultDiv, `❌ Token 创建失败！\n\n` +
+                            `状态码: ${response.status}\n` +
+                            `响应内容:\n${responseText}`, 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('[Token] 请求错误:', error);
+                showResult(resultDiv, `❌ 请求错误: ${error.message}\n\n` +
+                    `请确保 API 服务器正在运行 (http://localhost:5080)`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '创建 Token';
+            }
+        });
+
+        // 文件上传表单处理
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const file = document.getElementById('file').files[0];
+            const authToken = document.getElementById('authToken').value;
+            const chunkSize = document.getElementById('chunkSize').value;
+            const notificationLink = document.getElementById('notificationLink').value;
+            const submitBtn = document.getElementById('uploadSubmitBtn');
+            const resultDiv = document.getElementById('uploadResult');
+
+            if (!file || !authToken) {
+                showResult(resultDiv, '请选择文件并填写 AuthToken！', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '上传中...';
+            showResult(resultDiv, '正在上传文件...', 'loading');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('authToken', authToken);
+                if (chunkSize) formData.append('chunkSize', chunkSize);
+                if (notificationLink) formData.append('notificationLink', notificationLink);
+
+                console.log('[Upload] 发送文件:', file.name, '大小:', file.size);
+
+                const response = await fetch('http://localhost:5080/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log('[Upload] 响应状态:', response.status);
+                const responseText = await response.text();
+                console.log('[Upload] 响应内容:', responseText);
+
+                if (response.ok) {
+                    try {
+                        const data = JSON.parse(responseText);
+                        showResult(resultDiv, `✅ 文件上传成功！\n\n` +
+                            `文件名: ${data.fileName || file.name}\n` +
+                            `文件大小: ${data.fileSize || file.size} 字节\n` +
+                            `完整响应:\n${JSON.stringify(data, null, 2)}`, 'success');
+                    } catch (parseError) {
+                        showResult(resultDiv, `✅ 文件上传成功！\n\n响应内容:\n${responseText}`, 'success');
+                    }
+                } else {
+                    try {
+                        const errorData = JSON.parse(responseText);
+                        showResult(resultDiv, `❌ 文件上传失败！\n\n` +
+                            `状态码: ${response.status}\n` +
+                            `错误信息: ${errorData.error || errorData.message || '未知错误'}\n` +
+                            `完整响应:\n${JSON.stringify(errorData, null, 2)}`, 'error');
+                    } catch (parseError) {
+                        showResult(resultDiv, `❌ 文件上传失败！\n\n` +
+                            `状态码: ${response.status}\n` +
+                            `响应内容:\n${responseText}`, 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('[Upload] 请求错误:', error);
+                showResult(resultDiv, `❌ 请求错误: ${error.message}\n\n` +
+                    `请确保 API 服务器正在运行 (http://localhost:5080)`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '上传文件';
+            }
+        });
+
+        // 文件下载表单处理
+        document.getElementById('downloadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const fileId = document.getElementById('fileId').value;
+            const authToken = document.getElementById('downloadAuthToken').value;
+            const outputPath = document.getElementById('outputPath').value;
+            const chunkSize = document.getElementById('downloadChunkSize').value;
+            const submitBtn = document.getElementById('downloadSubmitBtn');
+            const resultDiv = document.getElementById('downloadResult');
+
+            if (!fileId || !authToken || !outputPath) {
+                showResult(resultDiv, '请填写文件ID、AuthToken和输出路径！', 'error');
+                return;
+            }
+
+            // 验证输出路径
+            if (outputPath.endsWith('\\') || outputPath.endsWith('/')) {
+                showResult(resultDiv, '错误：输出路径不能以目录分隔符结尾！\n请提供完整的文件路径，如：C:\\temp\\file.zip', 'error');
+                return;
+            }
+
+            if (!outputPath.includes('.')) {
+                showResult(resultDiv, '警告：输出路径似乎没有文件扩展名！\n建议使用：C:\\temp\\file.zip', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '下载中...';
+            showResult(resultDiv, '正在下载文件...', 'loading');
+
+            try {
+                const requestData = {
+                    fileId: fileId,
+                    authToken: authToken,
+                    outputPath: outputPath
+                };
+                if (chunkSize) requestData.chunkSize = parseInt(chunkSize);
+
+                console.log('[Download] 发送请求数据:', requestData);
+
+                const response = await fetch('http://localhost:5080/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+
+                console.log('[Download] 响应状态:', response.status);
+                const responseText = await response.text();
+                console.log('[Download] 响应内容:', responseText);
+
+                if (response.ok) {
+                    try {
+                        const data = JSON.parse(responseText);
+                        showResult(resultDiv, `✅ 文件下载成功！\n\n` +
+                            `文件ID: ${data.fileId || fileId}\n` +
+                            `输出路径: ${data.outputPath || outputPath}\n` +
+                            `完整响应:\n${JSON.stringify(data, null, 2)}`, 'success');
+                    } catch (parseError) {
+                        showResult(resultDiv, `✅ 文件下载成功！\n\n响应内容:\n${responseText}`, 'success');
+                    }
+                } else {
+                    try {
+                        const errorData = JSON.parse(responseText);
+                        showResult(resultDiv, `❌ 文件下载失败！\n\n` +
+                            `状态码: ${response.status}\n` +
+                            `错误信息: ${errorData.error || errorData.message || '未知错误'}\n` +
+                            `完整响应:\n${JSON.stringify(errorData, null, 2)}`, 'error');
+                    } catch (parseError) {
+                        showResult(resultDiv, `❌ 文件下载失败！\n\n` +
+                            `状态码: ${response.status}\n` +
+                            `响应内容:\n${responseText}`, 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('[Download] 请求错误:', error);
+                showResult(resultDiv, `❌ 请求错误: ${error.message}\n\n` +
+                    `请确保 API 服务器正在运行 (http://localhost:5080)`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '下载文件';
+            }
+        });
+
+        // 显示结果的通用函数
+        function showResult(element, message, type) {
+            element.textContent = message;
+            element.className = `result ${type}`;
+        }
+
+        // 检查 API 状态
+        async function checkApiStatus() {
+            const statusIndicator = document.getElementById('apiStatus');
+            const statusText = document.getElementById('apiStatusText');
+
+            try {
+                const response = await fetch('http://localhost:5080/api/health');
+                if (response.ok) {
+                    statusIndicator.className = 'status-indicator status-online';
+                    statusText.textContent = 'API 服务器运行正常';
+                    console.log('✅ API 服务器运行正常');
+                } else {
+                    statusIndicator.className = 'status-indicator status-offline';
+                    statusText.textContent = 'API 服务器响应异常';
+                    console.log('⚠️ API 服务器响应异常');
+                }
+            } catch (error) {
+                statusIndicator.className = 'status-indicator status-offline';
+                statusText.textContent = '无法连接到 API 服务器';
+                console.log('❌ 无法连接到 API 服务器:', error.message);
+            }
+        }
+
+        // 页面加载时检查 API 状态
+        window.addEventListener('load', checkApiStatus);
+
+        // 每30秒检查一次 API 状态
+        setInterval(checkApiStatus, 30000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>GuangYuYun.Sdk</AssemblyName>
+    <RootNamespace>GuangYuYun.Sdk</RootNamespace>
+    <PackageId>GuangYuYun.Sdk</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>GuangYuYun</Authors>
+    <Description>.NET SDK for GuangYuYun API</Description>
+    <PackageTags>guangyuyun;sdk;file;upload;download</PackageTags>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Compile Remove="GuangYuYunApi/**" />
+    <Content Remove="GuangYuYunApi/**" />
+    <EmbeddedResource Remove="GuangYuYunApi/**" />
+    <None Remove="GuangYuYunApi/**" />
+  </ItemGroup>
+</Project>
